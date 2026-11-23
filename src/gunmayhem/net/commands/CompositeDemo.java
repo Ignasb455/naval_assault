@@ -2,8 +2,8 @@ package gunmayhem.net.commands;
 
 import gunmayhem.core.GameWorld;
 import gunmayhem.core.Player;
+import gunmayhem.core.drops.WeaponType;
 import gunmayhem.core.PlayerSpec;
-import gunmayhem.core.drops.Shotgun;
 import gunmayhem.core.gamemodes.LastManStanding;
 import gunmayhem.core.stages.ClassicStage;
 import java.util.List;
@@ -30,8 +30,8 @@ public final class CompositeDemo {
         // A group inside a group: this is what typing `group` while another
         // group is still recording produces.
         CommandGroup duel = new CommandGroup("duel", List.of(
-            new GiveWeaponCommand(ignas, new Shotgun()),
-            new GiveWeaponCommand(nedas, new Shotgun())));
+            new GiveWeaponCommand(ignas, world.weapons().getWeapon(WeaponType.SHOTGUN)),
+            new GiveWeaponCommand(nedas, world.weapons().getWeapon(WeaponType.SHOTGUN))));
 
         CommandGroup tournament = new CommandGroup("tournament", List.of(
             duel,

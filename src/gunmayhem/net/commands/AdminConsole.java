@@ -2,11 +2,8 @@ package gunmayhem.net.commands;
 
 import gunmayhem.core.GameWorld;
 import gunmayhem.core.Player;
-import gunmayhem.core.drops.Pistol;
-import gunmayhem.core.drops.SemiAutoPistol;
-import gunmayhem.core.drops.Shotgun;
-import gunmayhem.core.drops.Smg;
 import gunmayhem.core.drops.Weapon;
+import gunmayhem.core.drops.WeaponType;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -153,7 +150,7 @@ public final class AdminConsole {
     /** Turn a typed line into a command, or null if the verb is not one. */
     private AdminCommand parse(String[] arg, GameWorld world) {
         return switch (arg[0]) {
-            case "give" -> new GiveWeaponCommand(player(world, arg, 1), weapon(arg, 2));
+            case "give" -> new GiveWeaponCommand(player(world, arg, 1), weapon(world, arg, 2));
             case "lives" -> new SetLivesCommand(player(world, arg, 1), number(arg, 2));
             case "crate" -> new SpawnCrateCommand(world);
             default -> null;
@@ -232,16 +229,10 @@ public final class AdminConsole {
         return p;
     }
 
-    private static Weapon weapon(String[] arg, int i) {
+    /** The match's shared gun of that name; an unknown name is reported to the admin. */
+    private static Weapon weapon(GameWorld world, String[] arg, int i) {
         String name = i < arg.length ? arg[i] : "";
-        return switch (name) {
-            case "pistol" -> new Pistol();
-            case "semi" -> new SemiAutoPistol();
-            case "smg" -> new Smg();
-            case "shotgun" -> new Shotgun();
-            default -> throw new IllegalArgumentException(
-                "unknown weapon '" + name + "' (pistol, semi, smg, shotgun)");
-        };
+        return world.weapons().getWeapon(WeaponType.fromCommandName(name));
     }
 
     private static int number(String[] arg, int i) {

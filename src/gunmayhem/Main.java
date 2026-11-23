@@ -3,6 +3,7 @@ package gunmayhem;
 import gunmayhem.client.GameClientFacade;
 import gunmayhem.client.TestLauncher;
 import gunmayhem.core.audio.SingletonDemo;
+import gunmayhem.core.drops.FlyweightDemo;
 import gunmayhem.core.events.ObserverDemo;
 import gunmayhem.core.prototype.PrototypeDemo;
 import gunmayhem.core.stages.IteratorDemo;
@@ -10,6 +11,7 @@ import gunmayhem.core.stages.MementoDemo;
 import gunmayhem.net.BuilderDemo;
 import gunmayhem.net.GameServer;
 import gunmayhem.net.commands.CompositeDemo;
+import gunmayhem.net.messages.ChainDemo;
 import gunmayhem.net.state.StateDemo;
 import gunmayhem.core.gamemodes.FirstToThreeKills;
 import gunmayhem.core.gamemodes.GameMode;
@@ -47,6 +49,8 @@ public final class Main {
             case "composite" -> CompositeDemo.run();
             case "memento" -> MementoDemo.run();
             case "iterator" -> IteratorDemo.run();
+            case "chain" -> ChainDemo.run();
+            case "flyweight" -> FlyweightDemo.run();
             case "state" -> StateDemo.run();
             case "server" -> {
                 int port = args.length > 1 ? Integer.parseInt(args[1]) : GameServer.DEFAULT_PORT;

@@ -5,6 +5,8 @@ import gunmayhem.core.drops.Drop;
 import gunmayhem.core.drops.DropFactory;
 import gunmayhem.core.drops.GunDropFactory;
 import gunmayhem.core.drops.PowerUpDropFactory;
+import gunmayhem.core.drops.WeaponFactory;
+import gunmayhem.core.drops.WeaponType;
 import gunmayhem.core.events.GameObserver;
 import gunmayhem.core.events.KillTracker;
 import gunmayhem.core.events.SoundEffects;
@@ -37,6 +39,10 @@ public final class GameWorld {
     // about shots, knockouts, crate pickups and the end of the match.
     private final List<GameObserver> observers = new ArrayList<>();
 
+    // Flyweight factory: the one place this match gets its guns from, so
+    // however many are handed out there are never more than four gun objects.
+    private final WeaponFactory weapons = new WeaponFactory();
+
     private final Random rng = new Random();
     private float crateTimer = GameConfig.CRATE_INTERVAL;
 
@@ -61,7 +67,7 @@ public final class GameWorld {
         for (PlayerSpec spec : roster) {
             Position spawn = spawns.next();
             players.add(new Player(spec.id(), spec.name(), PlayerStyle.color(spec.id()),
-                spawn.x(), spawn.y()));
+                spawn.x(), spawn.y(), weapons.getWeapon(WeaponType.PISTOL)));
         }
         gameMode.configurePlayers(players);
 
@@ -88,6 +94,7 @@ public final class GameWorld {
     public List<Bullet> bullets()     { return bullets; }
     public List<Platform> platforms() { return stage.platforms(); }
     public Stage stage()              { return stage; }
+    public WeaponFactory weapons()    { return weapons; }
     public List<LootCrate> crates()   { return crates; }
     public boolean isOver()           { return over; }
     public Player winner()            { return winner; }
@@ -161,7 +168,7 @@ public final class GameWorld {
      */
     private LootCrate spawnCrate() {
         DropFactory factory = rng.nextBoolean()
-            ? new GunDropFactory()
+            ? new GunDropFactory(weapons)
             : new PowerUpDropFactory();
 
         int roll = rng.nextInt(100);
