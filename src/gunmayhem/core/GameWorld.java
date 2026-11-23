@@ -13,6 +13,7 @@ import gunmayhem.core.gamemodes.LastManStanding;
 import gunmayhem.core.stages.Platform;
 import gunmayhem.core.stages.Stage;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
@@ -25,6 +26,9 @@ public final class GameWorld {
     private final List<Player> players = new ArrayList<>();
     private final List<Bullet> bullets = new ArrayList<>();
     private final Stage stage;      // owns the platforms and the spawn points
+    // One walk over the stage's spawn places for the whole match. It wraps
+    // around, so it hands out a place for every start and every respawn.
+    private final Iterator<Position> spawns;
     private final List<LootCrate> crates = new ArrayList<>();
     private final GameMode gameMode;
     private final List<Sound> soundEvents = new ArrayList<>();
@@ -51,11 +55,13 @@ public final class GameWorld {
         }
         this.gameMode = gameMode;
         this.stage = stage;
-        for (int slot = 0; slot < roster.size(); slot++) {
-            PlayerSpec spec = roster.get(slot);
-            float[] spawn = stage.spawnPoint(slot);
+        this.spawns = stage.spawnPoints();
+        // Players start on the first places in roster order; respawns carry
+        // on from wherever the walk has got to.
+        for (PlayerSpec spec : roster) {
+            Position spawn = spawns.next();
             players.add(new Player(spec.id(), spec.name(), PlayerStyle.color(spec.id()),
-                spawn[0], spawn[1]));
+                spawn.x(), spawn.y()));
         }
         gameMode.configurePlayers(players);
 
@@ -308,10 +314,7 @@ public final class GameWorld {
     }
 
     private void checkOutOfBounds() {
-        // By slot: the players list is in roster order, which is what the stage
-        // hands out spawn points by.
-        for (int slot = 0; slot < players.size(); slot++) {
-            Player p = players.get(slot);
+        for (Player p : players) {
             if (!p.isAlive()) {
                 continue;
             }
@@ -322,10 +325,10 @@ public final class GameWorld {
             if (fell || offSide) {
                 // Read before the respawn, which forgets who hit them last.
                 Player killer = p.lastHitBy >= 0 ? playerById(p.lastHitBy) : null;
-                // Asked now, not remembered from the start of the match:
-                // the platform this slot spawns on may have moved since.
-                float[] spawn = stage.spawnPoint(slot);
-                p.loseLifeAndRespawn(spawn[0], spawn[1]);
+                // The next place in the rotation, worked out now: the
+                // platform it sits on may have moved since the match began.
+                Position spawn = spawns.next();
+                p.loseLifeAndRespawn(spawn.x(), spawn.y());
                 for (GameObserver o : observers) {
                     o.onKnockout(p, killer);
                 }
