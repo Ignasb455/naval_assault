@@ -6,7 +6,7 @@ import gunmayhem.core.audio.SingletonDemo;
 import gunmayhem.core.drops.FlyweightDemo;
 import gunmayhem.core.events.ObserverDemo;
 import gunmayhem.core.prototype.PrototypeDemo;
-import gunmayhem.core.stages.IteratorDemo;
+import gunmayhem.net.commands.IteratorDemo;
 import gunmayhem.core.stages.MementoDemo;
 import gunmayhem.net.BuilderDemo;
 import gunmayhem.net.GameServer;

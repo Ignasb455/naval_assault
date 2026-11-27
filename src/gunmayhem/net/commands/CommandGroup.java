@@ -1,5 +1,6 @@
 package gunmayhem.net.commands;
 
+import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -11,7 +12,7 @@ import java.util.List;
  * <p>Children are undone newest first. A later step may depend on an earlier
  * one, so unwinding in the order they ran would put things back wrong.
  */
-public final class CommandGroup implements AdminCommand {
+public final class CommandGroup implements AdminCommand, Iterable<CommandTreeIterator.Node> {
     private final String label;
     private final List<AdminCommand> children;
 
@@ -46,19 +47,19 @@ public final class CommandGroup implements AdminCommand {
         return children;
     }
 
+    /** This group and everything under it, depth-first, each with how deep it sits. */
+    @Override
+    public Iterator<CommandTreeIterator.Node> iterator() {
+        return new CommandTreeIterator(this);
+    }
+
     /** The group and everything under it, indented one level per depth. */
     public String tree() {
         StringBuilder sb = new StringBuilder();
-        append(sb, this, 0);
-        return sb.toString();
-    }
-
-    private static void append(StringBuilder sb, AdminCommand command, int depth) {
-        sb.append("  ".repeat(depth)).append(command.describe()).append(System.lineSeparator());
-        if (command instanceof CommandGroup group) {
-            for (AdminCommand child : group.children) {
-                append(sb, child, depth + 1);
-            }
+        for (CommandTreeIterator.Node node : this) {
+            sb.append("  ".repeat(node.depth())).append(node.command().describe())
+                .append(System.lineSeparator());
         }
+        return sb.toString();
     }
 }

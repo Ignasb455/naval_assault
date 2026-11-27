@@ -12,6 +12,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -26,7 +27,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *   group &lt;label&gt;                         start recording a group
  *   group end                             close it; the group runs as one command
  *   undo                                  take back the last command
- *   history                               list commands that can be undone
+ *   history                               list commands that can be undone, groups expanded
  * </pre>
  * Everything typed between {@code group} and {@code group end} goes into a
  * {@link CommandGroup} instead of running immediately, and groups nest, so a
@@ -125,11 +126,17 @@ public final class AdminConsole {
                 }
             }
             case "history" -> {
-                if (history.entries().isEmpty()) {
+                if (history.isEmpty()) {
                     out.println("[admin] history is empty");
                 }
-                for (AdminCommand c : history.entries()) {
-                    out.println("[admin]   " + c.describe());
+                // Newest first, and a group shown with everything inside it.
+                for (AdminCommand entry : history) {
+                    Iterator<CommandTreeIterator.Node> tree = new CommandTreeIterator(entry);
+                    while (tree.hasNext()) {
+                        CommandTreeIterator.Node node = tree.next();
+                        out.println("[admin]   " + "  ".repeat(node.depth())
+                            + node.command().describe());
+                    }
                 }
             }
             case "group" -> group(arg);

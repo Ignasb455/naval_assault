@@ -53,8 +53,8 @@ public final class CompositeDemo {
             + " | crates=" + world.crates().size());
 
         System.out.println();
-        System.out.println("History holds " + history.entries().size() + " entry, not 4:");
-        for (AdminCommand entry : history.entries()) {
+        System.out.println("History holds " + history.size() + " entry, not 4:");
+        for (AdminCommand entry : history) {
             System.out.println("  " + entry.describe());
         }
 

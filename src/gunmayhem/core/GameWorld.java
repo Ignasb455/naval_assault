@@ -20,14 +20,15 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Owns all game state and advances the simulation one step at a time. This class
+ * Owns all game state and advances the simulation one step at a time. This
+ * class
  * is deliberately free of any rendering or windowing code: the authoritative
  * server is the only thing that drives it.
  */
 public final class GameWorld {
     private final List<Player> players = new ArrayList<>();
     private final List<Bullet> bullets = new ArrayList<>();
-    private final Stage stage;      // owns the platforms and the spawn points
+    private final Stage stage; // owns the platforms and the spawn points
     // One walk over the stage's spawn places for the whole match. It wraps
     // around, so it hands out a place for every start and every respawn.
     private final Iterator<Position> spawns;
@@ -50,7 +51,9 @@ public final class GameWorld {
     private Player winner;
     private float elapsedSeconds;
 
-    /** Build a match for the given roster (2-4 players, ids need not be contiguous). */
+    /**
+     * Build a match for the given roster (2-4 players, ids need not be contiguous).
+     */
     public GameWorld(List<PlayerSpec> roster, Stage stage) {
         this(roster, stage, new LastManStanding());
     }
@@ -67,7 +70,7 @@ public final class GameWorld {
         for (PlayerSpec spec : roster) {
             Position spawn = spawns.next();
             players.add(new Player(spec.id(), spec.name(), PlayerStyle.color(spec.id()),
-                spawn.x(), spawn.y(), weapons.getWeapon(WeaponType.PISTOL)));
+                    spawn.x(), spawn.y(), weapons.getWeapon(WeaponType.PISTOL)));
         }
         gameMode.configurePlayers(players);
 
@@ -90,16 +93,41 @@ public final class GameWorld {
         return List.copyOf(observers);
     }
 
-    public List<Player> players()     { return players; }
-    public List<Bullet> bullets()     { return bullets; }
-    public List<Platform> platforms() { return stage.platforms(); }
-    public Stage stage()              { return stage; }
-    public WeaponFactory weapons()    { return weapons; }
-    public List<LootCrate> crates()   { return crates; }
-    public boolean isOver()           { return over; }
-    public Player winner()            { return winner; }
+    public List<Player> players() {
+        return players;
+    }
 
-    /** The player holding that server slot, or null if they are not in this match. */
+    public List<Bullet> bullets() {
+        return bullets;
+    }
+
+    public List<Platform> platforms() {
+        return stage.platforms();
+    }
+
+    public Stage stage() {
+        return stage;
+    }
+
+    public WeaponFactory weapons() {
+        return weapons;
+    }
+
+    public List<LootCrate> crates() {
+        return crates;
+    }
+
+    public boolean isOver() {
+        return over;
+    }
+
+    public Player winner() {
+        return winner;
+    }
+
+    /**
+     * The player holding that server slot, or null if they are not in this match.
+     */
     public Player playerById(int id) {
         for (Player p : players) {
             if (p.id == id) {
@@ -168,13 +196,13 @@ public final class GameWorld {
      */
     private LootCrate spawnCrate() {
         DropFactory factory = rng.nextBoolean()
-            ? new GunDropFactory(weapons)
-            : new PowerUpDropFactory();
+                ? new GunDropFactory(weapons)
+                : new PowerUpDropFactory();
 
         int roll = rng.nextInt(100);
         Drop drop = roll < 60 ? factory.createCommon()
-                  : roll < 90 ? factory.createUncommon()
-                  :             factory.createRare();
+                : roll < 90 ? factory.createUncommon()
+                        : factory.createRare();
 
         float x = 60f + rng.nextFloat() * (GameConfig.WORLD_WIDTH - 120f);
         LootCrate crate = new LootCrate(drop, x, -GameConfig.CRATE_SIZE);
@@ -195,7 +223,7 @@ public final class GameWorld {
         Aabb box = crate.bounds();
         for (Platform plat : stage.platforms()) {
             boolean horizontallyOver = box.right() > plat.x()
-                && box.left() < plat.x() + plat.width();
+                    && box.left() < plat.x() + plat.width();
             if (horizontallyOver && box.bottom() >= plat.y() && box.top() < plat.y()) {
                 crate.y = plat.y() - GameConfig.CRATE_SIZE;
                 crate.vy = 0f;
@@ -286,7 +314,7 @@ public final class GameWorld {
             }
             float top = plat.y();
             boolean horizontallyOver = body.right() > plat.x()
-                && body.left() < plat.x() + plat.width();
+                    && body.left() < plat.x() + plat.width();
             boolean crossedTop = prevBottom <= top + 1f && body.bottom() >= top;
             if (horizontallyOver && crossedTop) {
                 p.y = top - GameConfig.PLAYER_HEIGHT;
@@ -328,7 +356,7 @@ public final class GameWorld {
             Aabb b = p.bounds();
             boolean fell = b.top() > GameConfig.WORLD_HEIGHT + GameConfig.DEATH_MARGIN;
             boolean offSide = b.right() < -GameConfig.DEATH_MARGIN
-                || b.left() > GameConfig.WORLD_WIDTH + GameConfig.DEATH_MARGIN;
+                    || b.left() > GameConfig.WORLD_WIDTH + GameConfig.DEATH_MARGIN;
             if (fell || offSide) {
                 // Read before the respawn, which forgets who hit them last.
                 Player killer = p.lastHitBy >= 0 ? playerById(p.lastHitBy) : null;
