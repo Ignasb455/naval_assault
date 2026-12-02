@@ -98,6 +98,9 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main composite  (nested admin command group demo)");
                 System.err.println("  java -cp out gunmayhem.Main memento    (save/restore platform travel demo)");
                 System.err.println("  java -cp out gunmayhem.Main state      (server state transitions demo)");
+                System.err.println("  java -cp out gunmayhem.Main iterator   (spawn points and command history iterators demo)");
+                System.err.println("  java -cp out gunmayhem.Main chain      (incoming message handler chain demo)");
+                System.err.println("  java -cp out gunmayhem.Main flyweight  (shared weapon types speed/memory demo)");
                 System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
                 System.err.println("  java -cp out gunmayhem.Main interpreter (admin console command language demo)");
                 System.err.println("  java -cp out gunmayhem.Main proxy      (lazy audio proxy speed/memory demo)");
