@@ -5,6 +5,7 @@ import gunmayhem.core.LootCrate;
 import gunmayhem.core.Player;
 import gunmayhem.core.PlayerSpec;
 import gunmayhem.core.drops.Shotgun;
+import gunmayhem.core.drops.WeaponType;
 import gunmayhem.core.gamemodes.LastManStanding;
 import gunmayhem.core.stages.ClassicStage;
 import java.util.List;
@@ -44,7 +45,7 @@ public final class ObserverDemo {
 
         System.out.println();
         System.out.println("3) Nedas walks into a crate -> onCratePicked");
-        world.crates().add(new LootCrate(new Shotgun(), nedas.x, nedas.y));
+        world.crates().add(new LootCrate((Shotgun) world.weapons().getWeapon(WeaponType.SHOTGUN), nedas.x, nedas.y));
         world.update(STEP);
         System.out.println("   Nedas now holds: " + nedas.weapon.name());
 

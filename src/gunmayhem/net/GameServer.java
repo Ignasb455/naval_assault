@@ -2,7 +2,6 @@ package gunmayhem.net;
 
 import gunmayhem.core.GameConfig;
 import gunmayhem.core.GameWorld;
-import gunmayhem.core.Player;
 import gunmayhem.core.stages.Stage;
 import gunmayhem.core.stages.Stages;
 import gunmayhem.core.PlayerSpec;
@@ -10,6 +9,9 @@ import gunmayhem.core.gamemodes.GameMode;
 import gunmayhem.core.events.MatchLog;
 import gunmayhem.core.gamemodes.LastManStanding;
 import gunmayhem.net.commands.AdminConsole;
+import gunmayhem.net.messages.IncomingMessage;
+import gunmayhem.net.messages.MessageChain;
+import gunmayhem.net.messages.MessageHandler;
 import gunmayhem.net.state.LobbyState;
 import gunmayhem.net.state.ServerState;
 import java.io.IOException;
@@ -71,6 +73,9 @@ public final class GameServer {
 
     // Command pattern: admin commands typed into this server's console.
     private final AdminConsole adminConsole = new AdminConsole(System.out);
+
+    // Chain of responsibility: every client message is passed down this.
+    private final MessageHandler messageChain = MessageChain.standard();
 
     /** Connected clients. Every field below is guarded by this list's monitor. */
     private final List<ClientHandler> clients = new ArrayList<>();
@@ -306,55 +311,13 @@ public final class GameServer {
         }
     }
 
-    /** Caller must hold the {@code clients} lock. */
+    /**
+     * Caller must hold the {@code clients} lock. What a message does, and
+     * whether it does anything at all right now, is decided by the links of
+     * {@link #messageChain}; the server only hands it the current situation.
+     */
     private void applyMessage(ClientHandler client, Map<String, Object> msg) {
-        if (!(msg.get("type") instanceof String t)) {
-            return;
-        }
-        if (t.equals("join")) {
-            Object raw = msg.get("name");
-            client.setName(raw instanceof String s ? s : null);
-            client.send(welcomeJson(client));
-            System.out.println("\"" + client.name() + "\" joined as slot " + client.playerId()
-                + "  (" + clients.size() + "/" + GameConfig.MAX_PLAYERS + ")");
-            return;
-        }
-
-        GameWorld world = state.world();
-        if (world == null) {
-            return; // in the lobby: nobody has a character yet
-        }
-        Player player = world.playerById(client.playerId());
-        if (player == null) {
-            return; // a slot with nothing to drive in this match
-        }
-        // Whether an action still counts is the state's call, not a flag read
-        // off the world at each case.
-        boolean acting = state.acceptsPlayerActions();
-        switch (t) {
-            case "input" -> {
-                player.wantLeft = Boolean.TRUE.equals(msg.get("left"));
-                player.wantRight = Boolean.TRUE.equals(msg.get("right"));
-            }
-            case "jump" -> {
-                if (acting) {
-                    player.jump();
-                }
-            }
-            case "drop" -> {
-                if (acting) {
-                    player.dropThrough();
-                }
-            }
-            case "shoot" -> {
-                if (acting) {
-                    // The world tells its observers; SoundEffects queues the gunshot.
-                    world.fire(player);
-                }
-            }
-            case "restart" -> state.onRestartRequested();
-            default -> { /* ignore unknown message types */ }
-        }
+        messageChain.handle(new IncomingMessage(client, msg, state, clients.size()));
     }
 
     // ---- Broadcasting -------------------------------------------------------
@@ -389,14 +352,6 @@ public final class GameServer {
         if (!dead.isEmpty()) {
             state.onClientsChanged();
         }
-    }
-
-    private String welcomeJson(ClientHandler client) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("type", "welcome");
-        m.put("playerId", client.playerId());
-        m.put("name", client.name());
-        return Json.write(m);
     }
 
     /** Caller must hold the {@code clients} lock. */

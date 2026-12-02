@@ -7,27 +7,22 @@ import gunmayhem.core.Player;
 import java.util.List;
 
 /**
- * The weapon everybody starts (and respawns) with. It is deliberately not a
- * {@link Drop}: crates hand out something better than the default.
+ * A 'ConcreteFlyweight': the gun everybody starts (and respawns) with. It is
+ * deliberately not a {@link Drop}: crates hand out something better.
  */
-public final class Pistol implements Weapon {
-    /** Prototype: one configured bullet, cloned per shot. */
-    private final Bullet prototype = new Bullet(0, 0, 0, -1,
-        new BulletSpec(GameConfig.PISTOL_DAMAGE, GameConfig.KNOCKBACK_BASE,
-            GameConfig.BULLET_COLOR_PISTOL, "pistol"));
-
-    @Override
-    public String name() {
-        return "Pistol";
-    }
-
-    @Override
-    public float cooldown() {
-        return 0.18f;
+public final class Pistol extends Weapon {
+    /** Package-private: get the shared instance from {@link WeaponFactory}. */
+    Pistol() {
+        name = "Pistol";
+        cooldown = 0.18f;
+        bulletSpeed = GameConfig.BULLET_SPEED;
+        prototype = new Bullet(0, 0, 0, -1,
+            new BulletSpec(GameConfig.PISTOL_DAMAGE, GameConfig.KNOCKBACK_BASE,
+                GameConfig.BULLET_COLOR_PISTOL, "pistol"));
     }
 
     @Override
     public List<Bullet> fire(Player owner) {
-        return List.of(aim(prototype.copy(), owner, GameConfig.BULLET_SPEED, 0f));
+        return List.of(aimedShot(owner, 0f));
     }
 }

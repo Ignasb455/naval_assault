@@ -1,6 +1,5 @@
 package gunmayhem.core;
 
-import gunmayhem.core.drops.Pistol;
 import gunmayhem.core.drops.Weapon;
 import gunmayhem.core.stages.Platform;
 import java.awt.Color;
@@ -43,7 +42,10 @@ public final class Player {
     public Platform droppingThrough;
 
     // Loot-crate state. Everything here resets when the player loses a life.
-    public Weapon weapon = new Pistol();
+    public Weapon weapon;
+
+    // What every life starts with: a shared gun from the match's factory.
+    private final Weapon startingWeapon;
 
     // Base stats wrapped in every power-up collected this life, the newest
     // outermost. Only addPowerUp and a respawn change it.
@@ -56,12 +58,14 @@ public final class Player {
 
     private float shootTimer;
 
-    public Player(int id, String name, Color color, float x, float y) {
+    public Player(int id, String name, Color color, float x, float y, Weapon startingWeapon) {
         this.id = id;
         this.name = name;
         this.color = color;
         this.x = x;
         this.y = y;
+        this.startingWeapon = startingWeapon;
+        this.weapon = startingWeapon;
     }
 
     public boolean isAlive() {
@@ -178,7 +182,7 @@ public final class Player {
         droppingThrough = null;
 
         // Crate loot is lost on death.
-        weapon = new Pistol();
+        weapon = startingWeapon;
         stats = new BaseStats();
         jumpsUsed = 0;
     }

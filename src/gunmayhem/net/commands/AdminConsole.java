@@ -2,11 +2,8 @@ package gunmayhem.net.commands;
 
 import gunmayhem.core.GameWorld;
 import gunmayhem.core.Player;
-import gunmayhem.core.drops.Pistol;
-import gunmayhem.core.drops.SemiAutoPistol;
-import gunmayhem.core.drops.Shotgun;
-import gunmayhem.core.drops.Smg;
 import gunmayhem.core.drops.Weapon;
+import gunmayhem.core.drops.WeaponType;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +12,7 @@ import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -29,7 +27,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *   group &lt;label&gt;                         start recording a group
  *   group end                             close it; the group runs as one command
  *   undo                                  take back the last command
- *   history                               list commands that can be undone
+ *   history                               list commands that can be undone, groups expanded
  * </pre>
  * Everything typed between {@code group} and {@code group end} goes into a
  * {@link CommandGroup} instead of running immediately, and groups nest, so a
@@ -128,11 +126,17 @@ public final class AdminConsole {
                 }
             }
             case "history" -> {
-                if (history.entries().isEmpty()) {
+                if (history.isEmpty()) {
                     out.println("[admin] history is empty");
                 }
-                for (AdminCommand c : history.entries()) {
-                    out.println("[admin]   " + c.describe());
+                // Newest first, and a group shown with everything inside it.
+                for (AdminCommand entry : history) {
+                    Iterator<CommandTreeIterator.Node> tree = new CommandTreeIterator(entry);
+                    while (tree.hasNext()) {
+                        CommandTreeIterator.Node node = tree.next();
+                        out.println("[admin]   " + "  ".repeat(node.depth())
+                            + node.command().describe());
+                    }
                 }
             }
             case "group" -> group(arg);
@@ -153,7 +157,7 @@ public final class AdminConsole {
     /** Turn a typed line into a command, or null if the verb is not one. */
     private AdminCommand parse(String[] arg, GameWorld world) {
         return switch (arg[0]) {
-            case "give" -> new GiveWeaponCommand(player(world, arg, 1), weapon(arg, 2));
+            case "give" -> new GiveWeaponCommand(player(world, arg, 1), weapon(world, arg, 2));
             case "lives" -> new SetLivesCommand(player(world, arg, 1), number(arg, 2));
             case "crate" -> new SpawnCrateCommand(world);
             default -> null;
@@ -232,16 +236,10 @@ public final class AdminConsole {
         return p;
     }
 
-    private static Weapon weapon(String[] arg, int i) {
+    /** The match's shared gun of that name; an unknown name is reported to the admin. */
+    private static Weapon weapon(GameWorld world, String[] arg, int i) {
         String name = i < arg.length ? arg[i] : "";
-        return switch (name) {
-            case "pistol" -> new Pistol();
-            case "semi" -> new SemiAutoPistol();
-            case "smg" -> new Smg();
-            case "shotgun" -> new Shotgun();
-            default -> throw new IllegalArgumentException(
-                "unknown weapon '" + name + "' (pistol, semi, smg, shotgun)");
-        };
+        return world.weapons().getWeapon(WeaponType.fromCommandName(name));
     }
 
     private static int number(String[] arg, int i) {

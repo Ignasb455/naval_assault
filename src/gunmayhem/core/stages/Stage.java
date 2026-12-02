@@ -1,6 +1,5 @@
 package gunmayhem.core.stages;
 
-import gunmayhem.core.GameConfig;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,12 +18,6 @@ import java.util.List;
  * instance belongs to exactly one match. Never reuse a stage across matches.
  */
 public abstract class Stage {
-    /** A platform at least this wide starts two players side by side. */
-    private static final float TWO_PLAYER_WIDTH = 300f;
-
-    /** How far above a platform a player appears, so they drop onto it. */
-    private static final float SPAWN_DROP = 24f;
-
     private List<Platform> platforms;
 
     /**
@@ -94,27 +87,14 @@ public abstract class Stage {
     }
 
     /**
-     * Where the {@code slot}-th player of a match (0-based) appears, both at
-     * the start and after losing a life. Worked out from where the platforms
-     * are at this moment, so there is always one underneath - including on a
-     * stage whose platforms move.
-     *
-     * <p>Platforms offer places in layout order; a wide one offers two. A
-     * two-player match therefore starts on the first (main) platform and a
-     * four-player match spreads onto the next ones.
+     * A fresh walk over this stage's spawn places, starting at the first.
+     * Platforms offer places in layout order and a wide one offers two, so a
+     * two-player match starts on the first (main) platform and a four-player
+     * match spreads onto the next ones. The walk wraps around, so it never
+     * runs out on a stage that has platforms, and each place is worked out
+     * when it is taken, so it is on top of wherever its platform is by then.
      */
-    public final float[] spawnPoint(int slot) {
-        List<float[]> places = new ArrayList<>();
-        for (Platform plat : platforms()) {
-            int count = plat.width() >= TWO_PLAYER_WIDTH ? 2 : 1;
-            for (int i = 1; i <= count; i++) {
-                float centre = plat.x() + plat.width() * i / (count + 1);
-                places.add(new float[] {
-                    centre - GameConfig.PLAYER_WIDTH / 2f,
-                    plat.y() - GameConfig.PLAYER_HEIGHT - SPAWN_DROP,
-                });
-            }
-        }
-        return places.get(Math.floorMod(slot, places.size()));
+    public final SpawnPointIterator spawnPoints() {
+        return new SpawnPointIterator(platforms());
     }
 }
