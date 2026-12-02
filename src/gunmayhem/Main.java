@@ -2,6 +2,7 @@ package gunmayhem;
 
 import gunmayhem.client.GameClientFacade;
 import gunmayhem.client.TestLauncher;
+import gunmayhem.core.audio.ProxyDemo;
 import gunmayhem.core.audio.SingletonDemo;
 import gunmayhem.core.drops.FlyweightDemo;
 import gunmayhem.core.events.ObserverDemo;
@@ -56,6 +57,7 @@ public final class Main {
             case "state" -> StateDemo.run();
             case "template" -> TemplateMethodDemo.run();
             case "interpreter" -> InterpreterDemo.run();
+            case "proxy" -> ProxyDemo.run();
             case "server" -> {
                 int port = args.length > 1 ? Integer.parseInt(args[1]) : GameServer.DEFAULT_PORT;
                 // Mode and stage names never overlap, so they may come in either order.
@@ -98,6 +100,7 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main state      (server state transitions demo)");
                 System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
                 System.err.println("  java -cp out gunmayhem.Main interpreter (admin console command language demo)");
+                System.err.println("  java -cp out gunmayhem.Main proxy      (lazy audio proxy speed/memory demo)");
             }
         }
     }

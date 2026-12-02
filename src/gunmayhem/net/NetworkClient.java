@@ -1,6 +1,6 @@
 package gunmayhem.net;
 
-import gunmayhem.core.audio.AudioManager;
+import gunmayhem.core.audio.AudioService;
 import gunmayhem.core.audio.Sound;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -92,7 +92,7 @@ public final class NetworkClient {
                     latest = snapshot;
                     inMatch = true;
                     for (Sound sound : snapshot.sounds) {
-                        AudioManager.getInstance().playSound(sound);
+                        AudioService.SERVICE.playSound(sound);
                     }
                 }
                 case "rejected" -> {

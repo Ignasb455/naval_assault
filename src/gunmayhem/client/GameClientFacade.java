@@ -1,7 +1,7 @@
 package gunmayhem.client;
 
 import gunmayhem.core.GameConfig;
-import gunmayhem.core.audio.AudioManager;
+import gunmayhem.core.audio.AudioService;
 import gunmayhem.core.audio.Music;
 import gunmayhem.net.NetworkClient;
 import gunmayhem.ui.ConnectDialog;
@@ -23,7 +23,7 @@ import javax.swing.WindowConstants;
  * {@code start()} and need to know none of it.
  *
  * <p>The subsystems it drives — {@link ConnectDialog}, {@link NetworkClient},
- * {@link NetworkGamePanel}, {@link AudioManager} and {@link JFrame} — know
+ * {@link NetworkGamePanel}, {@link AudioService} and {@link JFrame} — know
  * nothing about this class and can still be used directly.
  */
 public final class GameClientFacade {
@@ -137,7 +137,7 @@ public final class GameClientFacade {
 
     /** Subsystem step: background music, for as long as this session lives. */
     public void playMusic() {
-        AudioManager.getInstance().playMusic(Music.BACKGROUND);
+        AudioService.SERVICE.playMusic(Music.BACKGROUND);
     }
 
     /**
@@ -167,7 +167,7 @@ public final class GameClientFacade {
         }
         if (hadWindow && LIVE_SESSIONS.decrementAndGet() <= 0) {
             // The last window is gone, so the whole point of this process is too.
-            AudioManager.getInstance().stopMusic();
+            AudioService.SERVICE.stopMusic();
             System.exit(0);
         }
     }

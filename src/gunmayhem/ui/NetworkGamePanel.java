@@ -1,7 +1,7 @@
 package gunmayhem.ui;
 
 import gunmayhem.core.GameConfig;
-import gunmayhem.core.audio.AudioManager;
+import gunmayhem.core.audio.AudioService;
 import gunmayhem.net.LobbyView;
 import gunmayhem.net.NetworkClient;
 import gunmayhem.net.StateSnapshot;
@@ -78,7 +78,7 @@ public final class NetworkGamePanel extends JPanel {
                 if (e.getKeyCode() == KeyEvent.VK_R) {
                     client.sendRestart();
                 } else if (e.getKeyCode() == KeyEvent.VK_M) {
-                    AudioManager.getInstance().toggleMuted();
+                    AudioService.SERVICE.toggleMuted();
                 }
             }
         });
@@ -90,7 +90,7 @@ public final class NetworkGamePanel extends JPanel {
             public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
                 if (muteButton.contains(e.getPoint())) {
-                    AudioManager.getInstance().toggleMuted();
+                    AudioService.SERVICE.toggleMuted();
                 } else if (mouse != null) {
                     mouse.mousePressed(e);
                 }
@@ -192,7 +192,7 @@ public final class NetworkGamePanel extends JPanel {
 
     /** A small speaker; crossed out while muted. */
     private void drawMuteButton(Graphics2D g) {
-        boolean muted = AudioManager.getInstance().isMuted();
+        boolean muted = AudioService.SERVICE.isMuted();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         int x = muteButton.x;
         int y = muteButton.y;

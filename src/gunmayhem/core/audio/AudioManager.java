@@ -16,7 +16,7 @@ import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.LineUnavailableException;
 import javax.sound.sampled.UnsupportedAudioFileException;
 
-public final class AudioManager {
+public final class AudioManager implements AudioService {
 
     private static AudioManager instance;
 
@@ -52,6 +52,7 @@ public final class AudioManager {
     }
 
     /** Play a one-shot effect. Returns immediately; the sound starts on the audio thread. */
+    @Override
     public void playSound(Sound sound) {
         if (muted) {
             return;
@@ -126,6 +127,7 @@ public final class AudioManager {
     }
 
     /** Start a looping background track, replacing whatever was playing. */
+    @Override
     public synchronized void playMusic(Music music) {
         stopMusic();
         currentMusic = music;
@@ -161,6 +163,7 @@ public final class AudioManager {
         }
     }
 
+    @Override
     public synchronized void stopMusic() {
         currentMusic = null;
         closeMusicClip();
@@ -174,11 +177,13 @@ public final class AudioManager {
         }
     }
 
+    @Override
     public boolean isMuted() {
         return muted;
     }
 
     /** Silence everything, or bring back sounds and the current music track. */
+    @Override
     public synchronized void setMuted(boolean muted) {
         if (this.muted == muted) {
             return;
@@ -191,6 +196,7 @@ public final class AudioManager {
         }
     }
 
+    @Override
     public void toggleMuted() {
         setMuted(!muted);
     }
