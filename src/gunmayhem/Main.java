@@ -11,6 +11,7 @@ import gunmayhem.core.stages.MementoDemo;
 import gunmayhem.net.BuilderDemo;
 import gunmayhem.net.GameServer;
 import gunmayhem.net.commands.CompositeDemo;
+import gunmayhem.net.commands.TemplateMethodDemo;
 import gunmayhem.net.messages.ChainDemo;
 import gunmayhem.net.state.StateDemo;
 import gunmayhem.core.gamemodes.FirstToThreeKills;
@@ -52,6 +53,7 @@ public final class Main {
             case "chain" -> ChainDemo.run();
             case "flyweight" -> FlyweightDemo.run();
             case "state" -> StateDemo.run();
+            case "template" -> TemplateMethodDemo.run();
             case "server" -> {
                 int port = args.length > 1 ? Integer.parseInt(args[1]) : GameServer.DEFAULT_PORT;
                 // Mode and stage names never overlap, so they may come in either order.
@@ -92,6 +94,7 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main composite  (nested admin command group demo)");
                 System.err.println("  java -cp out gunmayhem.Main memento    (save/restore platform travel demo)");
                 System.err.println("  java -cp out gunmayhem.Main state      (server state transitions demo)");
+                System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
             }
         }
     }

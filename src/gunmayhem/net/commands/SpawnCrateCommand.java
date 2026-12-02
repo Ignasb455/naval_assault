@@ -7,7 +7,7 @@ import gunmayhem.core.LootCrate;
  * Drop a random crate right away. Undo takes it out of the arena again, but
  * only while nobody has picked it up: a drop already applied stays applied.
  */
-public final class SpawnCrateCommand implements AdminCommand {
+public final class SpawnCrateCommand extends UndoableAdminCommand {
     private final GameWorld world;
     private LootCrate crate;
 
@@ -16,7 +16,12 @@ public final class SpawnCrateCommand implements AdminCommand {
     }
 
     @Override
-    public void execute() {
+    protected void rememberState() {
+        // Nothing is replaced: the crate is new, and apply() keeps hold of it.
+    }
+
+    @Override
+    protected void apply() {
         crate = world.dropCrate();
     }
 
