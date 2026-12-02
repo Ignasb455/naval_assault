@@ -1,9 +1,9 @@
 package gunmayhem.net.commands;
 
 import gunmayhem.core.GameWorld;
-import gunmayhem.core.Player;
-import gunmayhem.core.drops.Weapon;
-import gunmayhem.core.drops.WeaponType;
+import gunmayhem.net.commands.interpreter.Context;
+import gunmayhem.net.commands.interpreter.Expression;
+import gunmayhem.net.commands.interpreter.Parser;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,6 +22,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *   give &lt;slot&gt; pistol|semi|smg|shotgun   hand a player a weapon
  *   lives &lt;slot&gt; &lt;n&gt;                      set a player's remaining lives
  *   crate                                 drop a random crate now
+ *   repeat &lt;n&gt; &lt;command&gt;                  run a command n times, undone as one
+ *   &lt;command&gt; ; &lt;command&gt; ...             run several commands, undone as one
  *   stage save                            remember where the platforms are
  *   stage rewind                          put them back there
  *   group &lt;label&gt;                         start recording a group
@@ -32,6 +34,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  * Everything typed between {@code group} and {@code group end} goes into a
  * {@link CommandGroup} instead of running immediately, and groups nest, so a
  * scenario is assembled here rather than hardcoded.
+ * The commands themselves, and {@code repeat} and {@code ;}, are read by the
+ * small interpreter in {@link gunmayhem.net.commands.interpreter}.
  * Lines are read on their own thread but only queued there; {@link
  * #runPending} executes them on the game-loop thread, so a command never
  * changes the world halfway through a simulation step.
@@ -107,7 +111,9 @@ public final class AdminConsole {
 
     private void handle(String line, GameWorld world) {
         String[] arg = line.toLowerCase().split("\\s+");
-        switch (arg[0]) {
+        // A line with ';' is a sequence for the interpreter, whatever its first word.
+        String verb = line.contains(";") ? "" : arg[0];
+        switch (verb) {
             // undo and history act on the history itself, so they are never
             // folded into a group being recorded.
             case "undo" -> {
@@ -142,11 +148,11 @@ public final class AdminConsole {
             case "group" -> group(arg);
             case "stage" -> stage(arg, world);
             default -> {
-                AdminCommand command = parse(arg, world);
+                AdminCommand command = parse(line, world);
                 if (command == null) {
                     out.println("[admin] commands: give <slot> pistol|semi|smg|shotgun,"
-                        + " lives <slot> <n>, crate, stage save|rewind,"
-                        + " group <label>, group end, undo, history");
+                        + " lives <slot> <n>, crate, repeat <n> <cmd>, <cmd> ; <cmd>,"
+                        + " stage save|rewind, group <label>, group end, undo, history");
                 } else {
                     accept(command);
                 }
@@ -154,14 +160,10 @@ public final class AdminConsole {
         }
     }
 
-    /** Turn a typed line into a command, or null if the verb is not one. */
-    private AdminCommand parse(String[] arg, GameWorld world) {
-        return switch (arg[0]) {
-            case "give" -> new GiveWeaponCommand(player(world, arg, 1), weapon(world, arg, 2));
-            case "lives" -> new SetLivesCommand(player(world, arg, 1), number(arg, 2));
-            case "crate" -> new SpawnCrateCommand(world);
-            default -> null;
-        };
+    /** Turn a typed line into a command, or null if a verb is not one. */
+    private AdminCommand parse(String line, GameWorld world) {
+        Expression expression = Parser.parse(line);
+        return expression == null ? null : expression.interpret(new Context(world));
     }
 
     /** {@code group <label>} opens a level; {@code group end} closes one. */
@@ -226,27 +228,5 @@ public final class AdminConsole {
     private void run(AdminCommand command) {
         history.run(command);
         out.println("[admin] done: " + command.describe());
-    }
-
-    private static Player player(GameWorld world, String[] arg, int i) {
-        Player p = world.playerById(number(arg, i));
-        if (p == null) {
-            throw new IllegalArgumentException("no player in slot " + arg[i]);
-        }
-        return p;
-    }
-
-    /** The match's shared gun of that name; an unknown name is reported to the admin. */
-    private static Weapon weapon(GameWorld world, String[] arg, int i) {
-        String name = i < arg.length ? arg[i] : "";
-        return world.weapons().getWeapon(WeaponType.fromCommandName(name));
-    }
-
-    private static int number(String[] arg, int i) {
-        try {
-            return Integer.parseInt(arg[i]);
-        } catch (ArrayIndexOutOfBoundsException | NumberFormatException e) {
-            throw new IllegalArgumentException("expected a number at position " + (i + 1));
-        }
     }
 }
