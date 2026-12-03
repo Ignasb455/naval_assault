@@ -32,11 +32,11 @@ public final class AudioProxy implements AudioService {
     }
 
     @Override
-    public synchronized void playSound(Sound sound) {
+    public synchronized void playSound(Sound sound, float pan) {
         if (muted) {
             return; // nothing to hear, so nothing to create
         }
-        real().playSound(sound);
+        real().playSound(sound, pan);
     }
 
     @Override

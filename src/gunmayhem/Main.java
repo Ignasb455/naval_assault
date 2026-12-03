@@ -19,6 +19,7 @@ import gunmayhem.net.commands.interpreter.InterpreterDemo;
 import gunmayhem.net.messages.ChainDemo;
 import gunmayhem.net.state.StateDemo;
 import gunmayhem.render.overlay.OverlayTemplateDemo;
+import gunmayhem.render.particles.ParticleFlyweightDemo;
 import gunmayhem.core.gamemodes.FirstToThreeKills;
 import gunmayhem.core.gamemodes.GameMode;
 import gunmayhem.core.gamemodes.LastManStanding;
@@ -56,7 +57,8 @@ public final class Main {
             case "memento" -> MementoDemo.run();
             case "iterator" -> IteratorDemo.run();
             case "chain" -> ChainDemo.run();
-            case "flyweight" -> FlyweightDemo.run();
+            case "flyweight" -> ParticleFlyweightDemo.run();
+            case "flyweight-guns" -> FlyweightDemo.run();
             case "state" -> StateDemo.run();
             case "template" -> TemplateMethodDemo.run();
             case "overlay-template" -> OverlayTemplateDemo.run();
@@ -106,7 +108,7 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main state      (server state transitions demo)");
                 System.err.println("  java -cp out gunmayhem.Main iterator   (spawn points and command history iterators demo)");
                 System.err.println("  java -cp out gunmayhem.Main chain      (incoming message handler chain demo)");
-                System.err.println("  java -cp out gunmayhem.Main flyweight  (shared weapon types speed/memory demo)");
+                System.err.println("  java -cp out gunmayhem.Main flyweight  (shared particle types speed/memory demo)");
                 System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
                 System.err.println("  java -cp out gunmayhem.Main overlay-template (renders the overlay screens to PNG)");
                 System.err.println("  java -cp out gunmayhem.Main visitor    (admin stats, inspect, snapshot visitors)");

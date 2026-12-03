@@ -1,7 +1,7 @@
 package gunmayhem.net;
 
 import gunmayhem.core.audio.AudioService;
-import gunmayhem.core.audio.Sound;
+import gunmayhem.core.audio.SoundCue;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
@@ -11,6 +11,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * Client-side network endpoint. Connects to the {@link GameServer}, announces
@@ -31,6 +32,9 @@ public final class NetworkClient {
     private volatile boolean inMatch;
     private volatile boolean connected = true;
     private volatile String rejectionMessage;
+
+    /** Told about every match snapshot as it arrives, none skipped (the particles use it). */
+    private volatile Consumer<StateSnapshot> snapshotListener = s -> { };
 
     public NetworkClient(String host, int port, String nickname) throws IOException {
         this.requestedName = nickname == null ? "" : nickname;
@@ -91,8 +95,9 @@ public final class NetworkClient {
                     StateSnapshot snapshot = StateSnapshot.fromJson(line);
                     latest = snapshot;
                     inMatch = true;
-                    for (Sound sound : snapshot.sounds) {
-                        AudioService.SERVICE.playSound(sound);
+                    snapshotListener.accept(snapshot);
+                    for (SoundCue cue : snapshot.sounds) {
+                        AudioService.SERVICE.playSound(cue.sound(), cue.pan());
                     }
                 }
                 case "rejected" -> {
@@ -114,6 +119,11 @@ public final class NetworkClient {
     public boolean isInMatch()       { return inMatch; }
     public boolean isConnected()     { return connected; }
     public String rejectionMessage() { return rejectionMessage; }
+
+    /** Be told about every match snapshot on arrival, on the network thread. */
+    public void onSnapshot(Consumer<StateSnapshot> listener) {
+        snapshotListener = listener == null ? s -> { } : listener;
+    }
 
     public void sendInput(boolean left, boolean right) {
         Map<String, Object> m = new LinkedHashMap<>();

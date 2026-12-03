@@ -7,6 +7,7 @@ import gunmayhem.net.NetworkClient;
 import gunmayhem.net.StateSnapshot;
 import gunmayhem.render.Java2DRenderer;
 import gunmayhem.render.Renderer;
+import gunmayhem.render.particles.ParticleSystem;
 import gunmayhem.ui.controls.Controls;
 import gunmayhem.ui.controls.KeyboardControls;
 import gunmayhem.ui.controls.Mouse;
@@ -43,7 +44,7 @@ import javax.swing.Timer;
  */
 public final class NetworkGamePanel extends JPanel {
     private final NetworkClient client;
-    private final Renderer renderer = new Java2DRenderer();
+    private final Renderer renderer;
     private final Controls controls;
     private final Timer repaintTimer;
     /** Drawn by hand rather than a JButton, so clicking it never steals keyboard focus. */
@@ -54,6 +55,9 @@ public final class NetworkGamePanel extends JPanel {
 
     public NetworkGamePanel(NetworkClient client, boolean mouseControls) {
         this.client = client;
+        ParticleSystem particles = new ParticleSystem();
+        client.onSnapshot(particles::onSnapshot);
+        this.renderer = new Java2DRenderer(particles);
         setPreferredSize(new Dimension(GameConfig.WORLD_WIDTH, GameConfig.WORLD_HEIGHT));
         setFocusable(true);
         setDoubleBuffered(true);

@@ -13,7 +13,17 @@ public interface AudioService {
      */
     AudioService SERVICE = new AudioProxy();
 
-    void playSound(Sound sound);
+    /**
+     * Play a one-shot sound.
+     *
+     * @param pan where it comes from: -1 left, 0 middle, 1 right
+     */
+    void playSound(Sound sound, float pan);
+
+    /** Play a one-shot sound from the middle. */
+    default void playSound(Sound sound) {
+        playSound(sound, 0f);
+    }
 
     void playMusic(Music music);
 
