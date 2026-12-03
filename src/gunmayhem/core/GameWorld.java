@@ -1,6 +1,8 @@
 package gunmayhem.core;
 
 import gunmayhem.core.audio.Sound;
+import gunmayhem.core.arena.ArenaMediator;
+import gunmayhem.core.arena.CombatMediator;
 import gunmayhem.core.drops.Drop;
 import gunmayhem.core.drops.DropFactory;
 import gunmayhem.core.drops.GunDropFactory;
@@ -33,6 +35,10 @@ public final class GameWorld {
     // One walk over the stage's spawn places for the whole match. It wraps
     // around, so it hands out a place for every start and every respawn.
     private final Iterator<Position> spawns;
+
+    // Mediator: decides what bullets, crates and players do to each other.
+    // The world only works out who touches whom.
+    private final ArenaMediator arena;
     private final List<LootCrate> crates = new ArrayList<>();
     private final GameMode gameMode;
     private final List<Sound> soundEvents = new ArrayList<>();
@@ -66,12 +72,16 @@ public final class GameWorld {
         this.gameMode = gameMode;
         this.stage = stage;
         this.spawns = stage.spawnPoints();
+        this.arena = new CombatMediator(this, spawns);
         // Players start on the first places in roster order; respawns carry
         // on from wherever the walk has got to.
         for (PlayerSpec spec : roster) {
             Position spawn = spawns.next();
             players.add(new Player(spec.id(), spec.name(), PlayerStyle.color(spec.id()),
                     spawn.x(), spawn.y(), weapons.getWeapon(WeaponType.PISTOL)));
+        }
+        for (Player p : players) {
+            p.joinArena(arena);
         }
         gameMode.configurePlayers(players);
 
@@ -201,6 +211,7 @@ public final class GameWorld {
             spawnCrate();
         }
         for (LootCrate crate : crates) {
+            crate.joinArena(arena); // also covers crates added from outside
             crate.update(dt);
             if (crate.landed && crate.ground != null) {
                 crate.x += crate.ground.deltaX();
@@ -265,11 +276,7 @@ public final class GameWorld {
         }
         for (Player p : players) {
             if (p.isAlive() && crate.bounds().intersects(p.bounds())) {
-                crate.drop.applyTo(p);
-                crate.alive = false;
-                for (GameObserver o : observers) {
-                    o.onCratePicked(p, crate.drop);
-                }
+                crate.touchedBy(p);
                 return;
             }
         }
@@ -354,15 +361,14 @@ public final class GameWorld {
             if (!b.alive) {
                 continue;
             }
+            b.joinArena(arena);
             b.update(dt);
             for (Player p : players) {
                 if (!p.isAlive() || p.id == b.ownerId) {
                     continue;
                 }
                 if (b.bounds().intersects(p.bounds())) {
-                    p.lastHitBy = b.ownerId;
-                    p.takeHit(b.directionX(), b.spec);
-                    b.alive = false;
+                    b.hit(p);
                     break;
                 }
             }
@@ -380,15 +386,7 @@ public final class GameWorld {
             boolean offSide = b.right() < -GameConfig.DEATH_MARGIN
                     || b.left() > GameConfig.WORLD_WIDTH + GameConfig.DEATH_MARGIN;
             if (fell || offSide) {
-                // Read before the respawn, which forgets who hit them last.
-                Player killer = p.lastHitBy >= 0 ? playerById(p.lastHitBy) : null;
-                // The next place in the rotation, worked out now: the
-                // platform it sits on may have moved since the match began.
-                Position spawn = spawns.next();
-                p.loseLifeAndRespawn(spawn.x(), spawn.y());
-                for (GameObserver o : observers) {
-                    o.onKnockout(p, killer);
-                }
+                p.fellOut();
             }
         }
     }

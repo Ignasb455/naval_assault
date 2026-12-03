@@ -1,6 +1,7 @@
 package gunmayhem.core;
 
 import gunmayhem.core.prototype.Prototype;
+import gunmayhem.core.arena.ArenaMediator;
 import gunmayhem.core.visitor.Visitable;
 import gunmayhem.core.visitor.WorldVisitor;
 
@@ -22,6 +23,12 @@ public final class Bullet implements Prototype<Bullet>, Visitable {
 
     /** What kind of bullet this is. Shared or copied, depending on the copy mode. */
     public BulletSpec spec;
+
+    /**
+     * Mediator: the arena this object reports to. It never calls another
+     * object of the match itself; set when it joins a match.
+     */
+    private ArenaMediator arena;
 
     public Bullet(float x, float y, float vx, int ownerId, BulletSpec spec) {
         this.x = x;
@@ -63,5 +70,20 @@ public final class Bullet implements Prototype<Bullet>, Visitable {
     @Override
     public void accept(WorldVisitor visitor) {
         visitor.visitBullet(this);
+    }
+
+    /** Report to {@code arena} from now on. */
+    public void joinArena(ArenaMediator arena) {
+        this.arena = arena;
+    }
+
+    /**
+     * This bullet has run into {@code target}. What that does to them is the
+     * arena's decision, not the bullet's.
+     */
+    public void hit(Player target) {
+        if (arena != null) {
+            arena.bulletHit(this, target);
+        }
     }
 }

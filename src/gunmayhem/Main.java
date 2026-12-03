@@ -2,6 +2,7 @@ package gunmayhem;
 
 import gunmayhem.client.GameClientFacade;
 import gunmayhem.client.TestLauncher;
+import gunmayhem.core.arena.MediatorDemo;
 import gunmayhem.core.audio.ProxyDemo;
 import gunmayhem.core.audio.SingletonDemo;
 import gunmayhem.core.drops.FlyweightDemo;
@@ -60,6 +61,7 @@ public final class Main {
             case "template" -> TemplateMethodDemo.run();
             case "overlay-template" -> OverlayTemplateDemo.run();
             case "visitor" -> VisitorDemo.run();
+            case "mediator" -> MediatorDemo.run();
             case "interpreter" -> InterpreterDemo.run();
             case "proxy" -> ProxyDemo.run();
             case "server" -> {
@@ -108,6 +110,7 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
                 System.err.println("  java -cp out gunmayhem.Main overlay-template (renders the overlay screens to PNG)");
                 System.err.println("  java -cp out gunmayhem.Main visitor    (admin stats, inspect, snapshot visitors)");
+                System.err.println("  java -cp out gunmayhem.Main mediator   (bullets, crates and players through the arena mediator)");
                 System.err.println("  java -cp out gunmayhem.Main interpreter (admin console command language demo)");
                 System.err.println("  java -cp out gunmayhem.Main proxy      (lazy audio proxy speed/memory demo)");
             }

@@ -1,6 +1,7 @@
 package gunmayhem.core;
 
 import gunmayhem.core.drops.Weapon;
+import gunmayhem.core.arena.ArenaMediator;
 import gunmayhem.core.stages.Platform;
 import gunmayhem.core.visitor.Visitable;
 import gunmayhem.core.visitor.WorldVisitor;
@@ -52,6 +53,12 @@ public final class Player implements Visitable {
     // Base stats wrapped in every power-up collected this life, the newest
     // outermost. Only addPowerUp and a respawn change it.
     private PlayerStats stats = new BaseStats();
+
+    /**
+     * Mediator: the arena this object reports to. It never calls another
+     * object of the match itself; set when it joins a match.
+     */
+    private ArenaMediator arena;
 
     // Input intent for the current frame, set by the server from the owning
     // client's input messages.
@@ -193,5 +200,17 @@ public final class Player implements Visitable {
     @Override
     public void accept(WorldVisitor visitor) {
         visitor.visitPlayer(this);
+    }
+
+    /** Report to {@code arena} from now on. */
+    public void joinArena(ArenaMediator arena) {
+        this.arena = arena;
+    }
+
+    /** This player has left the arena; the arena decides where they come back. */
+    public void fellOut() {
+        if (arena != null) {
+            arena.playerFellOut(this);
+        }
     }
 }
