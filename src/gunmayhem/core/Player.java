@@ -2,6 +2,8 @@ package gunmayhem.core;
 
 import gunmayhem.core.drops.Weapon;
 import gunmayhem.core.stages.Platform;
+import gunmayhem.core.visitor.Visitable;
+import gunmayhem.core.visitor.WorldVisitor;
 import java.awt.Color;
 import java.util.List;
 import java.util.function.Function;
@@ -11,7 +13,7 @@ import java.util.function.Function;
  * Gun-Mayhem-style damage/knockback meter, and the input intent set each frame
  * by the input layer. All movement resolution lives in {@link GameWorld}.
  */
-public final class Player {
+public final class Player implements Visitable {
     public final int id;
     public final String name;
     public final Color color;
@@ -185,5 +187,11 @@ public final class Player {
         weapon = startingWeapon;
         stats = new BaseStats();
         jumpsUsed = 0;
+    }
+
+    /** Visitor: hand this player to the visitor's method for players. */
+    @Override
+    public void accept(WorldVisitor visitor) {
+        visitor.visitPlayer(this);
     }
 }

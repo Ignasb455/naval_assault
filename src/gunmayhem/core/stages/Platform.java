@@ -1,6 +1,8 @@
 package gunmayhem.core.stages;
 
 import gunmayhem.core.Aabb;
+import gunmayhem.core.visitor.Visitable;
+import gunmayhem.core.visitor.WorldVisitor;
 
 /**
  * Product of the {@link Stage} factory method: a one-way platform. Players rise
@@ -16,7 +18,7 @@ import gunmayhem.core.Aabb;
  * material that moves only has to override {@link #x()}/{@link #y()} and its
  * collision box follows automatically.
  */
-public abstract class Platform {
+public abstract class Platform implements Visitable {
     private final float originX;
     private final float originY;
     private final float width;
@@ -86,5 +88,11 @@ public abstract class Platform {
     /** Whether this material moves, and so has anything to save at all. */
     public boolean travels() {
         return false;
+    }
+
+    /** Visitor: hand this platform to the visitor's method for platforms (whatever its material). */
+    @Override
+    public void accept(WorldVisitor visitor) {
+        visitor.visitPlatform(this);
     }
 }

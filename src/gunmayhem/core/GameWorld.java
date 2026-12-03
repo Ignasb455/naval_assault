@@ -14,6 +14,7 @@ import gunmayhem.core.gamemodes.GameMode;
 import gunmayhem.core.gamemodes.LastManStanding;
 import gunmayhem.core.stages.Platform;
 import gunmayhem.core.stages.Stage;
+import gunmayhem.core.visitor.WorldVisitor;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -115,6 +116,27 @@ public final class GameWorld {
 
     public List<LootCrate> crates() {
         return crates;
+    }
+
+    /**
+     * Visitor: send {@code visitor} to every object in the match - platforms
+     * first, then crates, players and bullets, the order they are drawn in -
+     * and hand it back so a caller can read the result in one line.
+     */
+    public <V extends WorldVisitor> V accept(V visitor) {
+        for (Platform plat : platforms()) {
+            plat.accept(visitor);
+        }
+        for (LootCrate crate : crates) {
+            crate.accept(visitor);
+        }
+        for (Player p : players) {
+            p.accept(visitor);
+        }
+        for (Bullet b : bullets) {
+            b.accept(visitor);
+        }
+        return visitor;
     }
 
     public boolean isOver() {

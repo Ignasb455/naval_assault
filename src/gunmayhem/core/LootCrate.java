@@ -2,12 +2,14 @@ package gunmayhem.core;
 
 import gunmayhem.core.drops.Drop;
 import gunmayhem.core.stages.Platform;
+import gunmayhem.core.visitor.Visitable;
+import gunmayhem.core.visitor.WorldVisitor;
 
 /**
  * A crate that falls from the sky, settles on the first platform it meets and
  * waits there. The player who touches it gets whatever {@link Drop} it holds.
  */
-public final class LootCrate {
+public final class LootCrate implements Visitable {
     public final Drop drop;
 
     public float x;
@@ -39,5 +41,11 @@ public final class LootCrate {
             vy = GameConfig.CRATE_FALL_SPEED;
         }
         y += vy * dt;
+    }
+
+    /** Visitor: hand this crate to the visitor's method for crates. */
+    @Override
+    public void accept(WorldVisitor visitor) {
+        visitor.visitCrate(this);
     }
 }

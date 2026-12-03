@@ -13,9 +13,11 @@ import gunmayhem.net.BuilderDemo;
 import gunmayhem.net.GameServer;
 import gunmayhem.net.commands.CompositeDemo;
 import gunmayhem.net.commands.TemplateMethodDemo;
+import gunmayhem.net.commands.VisitorDemo;
 import gunmayhem.net.commands.interpreter.InterpreterDemo;
 import gunmayhem.net.messages.ChainDemo;
 import gunmayhem.net.state.StateDemo;
+import gunmayhem.render.overlay.OverlayTemplateDemo;
 import gunmayhem.core.gamemodes.FirstToThreeKills;
 import gunmayhem.core.gamemodes.GameMode;
 import gunmayhem.core.gamemodes.LastManStanding;
@@ -56,6 +58,8 @@ public final class Main {
             case "flyweight" -> FlyweightDemo.run();
             case "state" -> StateDemo.run();
             case "template" -> TemplateMethodDemo.run();
+            case "overlay-template" -> OverlayTemplateDemo.run();
+            case "visitor" -> VisitorDemo.run();
             case "interpreter" -> InterpreterDemo.run();
             case "proxy" -> ProxyDemo.run();
             case "server" -> {
@@ -102,6 +106,8 @@ public final class Main {
                 System.err.println("  java -cp out gunmayhem.Main chain      (incoming message handler chain demo)");
                 System.err.println("  java -cp out gunmayhem.Main flyweight  (shared weapon types speed/memory demo)");
                 System.err.println("  java -cp out gunmayhem.Main template   (admin command template method demo)");
+                System.err.println("  java -cp out gunmayhem.Main overlay-template (renders the overlay screens to PNG)");
+                System.err.println("  java -cp out gunmayhem.Main visitor    (admin stats, inspect, snapshot visitors)");
                 System.err.println("  java -cp out gunmayhem.Main interpreter (admin console command language demo)");
                 System.err.println("  java -cp out gunmayhem.Main proxy      (lazy audio proxy speed/memory demo)");
             }

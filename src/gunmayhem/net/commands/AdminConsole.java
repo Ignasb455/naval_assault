@@ -1,6 +1,9 @@
 package gunmayhem.net.commands;
 
 import gunmayhem.core.GameWorld;
+import gunmayhem.core.visitor.InspectVisitor;
+import gunmayhem.core.visitor.MatchStatsVisitor;
+import gunmayhem.core.visitor.SvgExportVisitor;
 import gunmayhem.net.commands.interpreter.Context;
 import gunmayhem.net.commands.interpreter.Expression;
 import gunmayhem.net.commands.interpreter.Parser;
@@ -10,6 +13,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Iterator;
@@ -30,6 +35,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
  *   group end                             close it; the group runs as one command
  *   undo                                  take back the last command
  *   history                               list commands that can be undone, groups expanded
+ *   stats                                 sum up the match (visitor)
+ *   inspect                               one line per object in the match (visitor)
+ *   snapshot                              save the match as it is now to an SVG file (visitor)
  * </pre>
  * Everything typed between {@code group} and {@code group end} goes into a
  * {@link CommandGroup} instead of running immediately, and groups nest, so a
@@ -145,6 +153,16 @@ public final class AdminConsole {
                     }
                 }
             }
+            // stats, inspect and snapshot only read the world, so like undo and
+            // history they run at once and are never recorded into a group.
+            // Each is one visitor sent over every object in the match.
+            case "stats" -> out.print(prefix(world.accept(new MatchStatsVisitor()).report()));
+            case "inspect" -> {
+                for (String entry : world.accept(new InspectVisitor()).lines()) {
+                    out.println("[admin]   " + entry);
+                }
+            }
+            case "snapshot" -> snapshot(world);
             case "group" -> group(arg);
             case "stage" -> stage(arg, world);
             default -> {
@@ -152,12 +170,32 @@ public final class AdminConsole {
                 if (command == null) {
                     out.println("[admin] commands: give <slot> pistol|semi|smg|shotgun,"
                         + " lives <slot> <n>, crate, repeat <n> <cmd>, <cmd> ; <cmd>,"
-                        + " stage save|rewind, group <label>, group end, undo, history");
+                        + " stage save|rewind, group <label>, group end, undo, history,"
+                        + " stats, inspect, snapshot");
                 } else {
                     accept(command);
                 }
             }
         }
+    }
+
+    /** {@code snapshot}: draw the match into an SVG file next to the server. */
+    private void snapshot(GameWorld world) {
+        SvgExportVisitor svg = world.accept(new SvgExportVisitor());
+        Path file = Path.of("snapshot-" + System.currentTimeMillis() + ".svg");
+        try {
+            Files.writeString(file, svg.toSvg(), StandardCharsets.UTF_8);
+            out.println("[admin] saved " + svg.elements() + " shapes to "
+                + file.toAbsolutePath());
+        } catch (IOException e) {
+            out.println("[admin] could not write " + file + ": " + e.getMessage());
+        }
+    }
+
+    /** Every line of a multi-line report, marked as console output. */
+    private static String prefix(String report) {
+        return report.lines().map(l -> "[admin] " + l + System.lineSeparator())
+            .reduce("", String::concat);
     }
 
     /** Turn a typed line into a command, or null if a verb is not one. */
