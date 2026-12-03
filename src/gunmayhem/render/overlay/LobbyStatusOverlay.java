@@ -5,7 +5,11 @@ import gunmayhem.net.LobbyView;
 import java.awt.Color;
 import java.awt.Font;
 
-/** Refined abstraction: the lobby's status, countdown and joining hint. */
+/**
+ * Refined abstraction: the lobby's status, countdown and joining hint. Draws
+ * straight over the lobby, so it keeps the default (empty) background step
+ * and fills in the title, body and hint steps of {@link Overlay#draw}.
+ */
 public final class LobbyStatusOverlay extends Overlay<LobbyView> {
     private static final Font CAPTION = new Font("SansSerif", Font.BOLD, 13);
     private static final Font COUNTDOWN = new Font("SansSerif", Font.BOLD, 92);
@@ -16,9 +20,14 @@ public final class LobbyStatusOverlay extends Overlay<LobbyView> {
     }
 
     @Override
-    public void draw(LobbyView lobby) {
+    protected void drawTitle(LobbyView lobby) {
         centerText(lobby.counting ? "MATCH STARTS IN" : "WAITING FOR PLAYERS",
             158, CAPTION, MUTED);
+    }
+
+    /** The countdown itself, between the caption and the hint. */
+    @Override
+    protected void drawBody(LobbyView lobby) {
         // Use the authoritative server clock and keep the original baselines.
         int seconds = lobby.counting ? lobby.displaySeconds()
             : (int) GameConfig.LOBBY_COUNTDOWN_SECONDS;
@@ -26,6 +35,10 @@ public final class LobbyStatusOverlay extends Overlay<LobbyView> {
             ? (seconds <= 5 ? new Color(255, 99, 71) : Color.WHITE)
             : new Color(255, 255, 255, 55);
         centerText(Integer.toString(seconds), 252, COUNTDOWN, color);
+    }
+
+    @Override
+    protected void drawHint(LobbyView lobby) {
         centerText(hint(lobby), 290, CAPTION, MUTED);
     }
 

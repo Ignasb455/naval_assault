@@ -8,7 +8,8 @@ import java.awt.Font;
 /**
  * Refined abstraction: a band across the top saying the match has reached its
  * last stand, so the state the server is in is something a player can see
- * rather than something only the log knows.
+ * rather than something only the log knows. Fills in the background, title
+ * and hint steps of {@link Overlay#draw}.
  */
 public final class LastStandOverlay extends Overlay<StateSnapshot> {
     private static final Font TITLE = new Font("SansSerif", Font.BOLD, 26);
@@ -22,9 +23,17 @@ public final class LastStandOverlay extends Overlay<StateSnapshot> {
     }
 
     @Override
-    public void draw(StateSnapshot state) {
+    protected void drawBackground(StateSnapshot state) {
         backend.fillRectangle(0, 56, GameConfig.WORLD_WIDTH, 56, BAND);
+    }
+
+    @Override
+    protected void drawTitle(StateSnapshot state) {
         centerText("LAST STAND", 88, TITLE, TEXT);
+    }
+
+    @Override
+    protected void drawHint(StateSnapshot state) {
         centerText("one life each — crates every "
             + (int) GameConfig.LAST_STAND_CRATE_INTERVAL + "s", 104, HINT, TEXT);
     }

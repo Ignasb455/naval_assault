@@ -1,7 +1,10 @@
 package gunmayhem.core;
 
 import gunmayhem.core.drops.Weapon;
+import gunmayhem.core.arena.ArenaMediator;
 import gunmayhem.core.stages.Platform;
+import gunmayhem.core.visitor.Visitable;
+import gunmayhem.core.visitor.WorldVisitor;
 import java.awt.Color;
 import java.util.List;
 import java.util.function.Function;
@@ -11,7 +14,7 @@ import java.util.function.Function;
  * Gun-Mayhem-style damage/knockback meter, and the input intent set each frame
  * by the input layer. All movement resolution lives in {@link GameWorld}.
  */
-public final class Player {
+public final class Player implements Visitable {
     public final int id;
     public final String name;
     public final Color color;
@@ -50,6 +53,12 @@ public final class Player {
     // Base stats wrapped in every power-up collected this life, the newest
     // outermost. Only addPowerUp and a respawn change it.
     private PlayerStats stats = new BaseStats();
+
+    /**
+     * Mediator: the arena this object reports to. It never calls another
+     * object of the match itself; set when it joins a match.
+     */
+    private ArenaMediator arena;
 
     // Input intent for the current frame, set by the server from the owning
     // client's input messages.
@@ -185,5 +194,23 @@ public final class Player {
         weapon = startingWeapon;
         stats = new BaseStats();
         jumpsUsed = 0;
+    }
+
+    /** Visitor: hand this player to the visitor's method for players. */
+    @Override
+    public void accept(WorldVisitor visitor) {
+        visitor.visitPlayer(this);
+    }
+
+    /** Report to {@code arena} from now on. */
+    public void joinArena(ArenaMediator arena) {
+        this.arena = arena;
+    }
+
+    /** This player has left the arena; the arena decides where they come back. */
+    public void fellOut() {
+        if (arena != null) {
+            arena.playerFellOut(this);
+        }
     }
 }

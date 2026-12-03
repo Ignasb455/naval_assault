@@ -120,7 +120,7 @@ public final class GameServer {
             adminConsole.listen(System.in);
             System.out.println("Admin commands: give <slot> <weapon>, lives <slot> <n>,"
                 + " crate, repeat <n> <cmd>, <cmd> ; <cmd>, stage save|rewind,"
-                + " group <label>, group end, undo, history");
+                + " group <label>, group end, undo, history, stats, inspect, snapshot");
             Thread loop = new Thread(this::gameLoop, "game-loop");
             loop.setDaemon(true);
             loop.start();
