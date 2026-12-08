@@ -1,6 +1,6 @@
 package gunmayhem.core;
 
-import gunmayhem.core.audio.Sound;
+import gunmayhem.core.audio.SoundCue;
 import gunmayhem.core.arena.ArenaMediator;
 import gunmayhem.core.arena.CombatMediator;
 import gunmayhem.core.drops.Drop;
@@ -41,7 +41,7 @@ public final class GameWorld {
     private final ArenaMediator arena;
     private final List<LootCrate> crates = new ArrayList<>();
     private final GameMode gameMode;
-    private final List<Sound> soundEvents = new ArrayList<>();
+    private final List<SoundCue> soundEvents = new ArrayList<>();
 
     // Observer pattern: the world is the subject and tells these, in order,
     // about shots, knockouts, crate pickups and the end of the match.
@@ -419,8 +419,8 @@ public final class GameWorld {
     }
 
     /** Queue a sound for every client to play once. */
-    public void addSound(Sound sound) {
-        soundEvents.add(sound);
+    public void addSound(SoundCue cue) {
+        soundEvents.add(cue);
     }
 
     /**
@@ -428,12 +428,12 @@ public final class GameWorld {
      * the point: a sound must ride exactly one snapshot, otherwise the client
      * would replay it on every frame until something else happened.
      */
-    public List<Sound> drainSounds() {
+    public List<SoundCue> drainSounds() {
         if (soundEvents.isEmpty()) {
             return List.of();
         }
 
-        List<Sound> drained = List.copyOf(soundEvents);
+        List<SoundCue> drained = List.copyOf(soundEvents);
         soundEvents.clear();
 
         return drained;

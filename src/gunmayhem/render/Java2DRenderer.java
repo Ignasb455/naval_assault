@@ -8,6 +8,7 @@ import gunmayhem.render.overlay.GameOverOverlay;
 import gunmayhem.render.overlay.Java2DDrawingBackend;
 import gunmayhem.render.overlay.LastStandOverlay;
 import gunmayhem.render.overlay.LobbyStatusOverlay;
+import gunmayhem.render.particles.ParticleSystem;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -50,6 +51,18 @@ public final class Java2DRenderer implements Renderer {
     private final Font titleFont = new Font("SansSerif", Font.BOLD, 40);
     private final Font seatFont = new Font("SansSerif", Font.BOLD, 18);
 
+    /** Muzzle flashes, sparks and bursts; null draws the match without them. */
+    private final ParticleSystem particles;
+    private long lastFrameNanos;
+
+    public Java2DRenderer() {
+        this(null);
+    }
+
+    public Java2DRenderer(ParticleSystem particles) {
+        this.particles = particles;
+    }
+
     @Override
     public void draw(Graphics2D g, StateSnapshot state) {
         prepare(g);
@@ -57,6 +70,7 @@ public final class Java2DRenderer implements Renderer {
         drawCrates(g, state);
         drawBullets(g, state);
         drawPlayers(g, state);
+        drawParticles(g);
         drawHud(g, state);
 
         if (state.lastStand && !state.over) {
@@ -65,6 +79,18 @@ public final class Java2DRenderer implements Renderer {
         if (state.over) {
             new GameOverOverlay(new Java2DDrawingBackend(g)).draw(state);
         }
+    }
+
+    /** Move the particles by the time since the last frame, then draw them over the scene. */
+    private void drawParticles(Graphics2D g) {
+        if (particles == null) {
+            return;
+        }
+        long now = System.nanoTime();
+        float dt = lastFrameNanos == 0 ? 0f : Math.min(0.05f, (now - lastFrameNanos) / 1e9f);
+        lastFrameNanos = now;
+        particles.update(dt);
+        particles.draw(g);
     }
 
     @Override

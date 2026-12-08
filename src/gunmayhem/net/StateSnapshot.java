@@ -6,6 +6,7 @@ import gunmayhem.core.GameWorld;
 import gunmayhem.core.LootCrate;
 import gunmayhem.core.Player;
 import gunmayhem.core.audio.Sound;
+import gunmayhem.core.audio.SoundCue;
 import gunmayhem.core.stages.Platform;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -119,14 +120,14 @@ public final class StateSnapshot {
     public final List<PlatformView> platforms;
     public final boolean over;
     public final int winnerId; // -1 when there is no winner yet / a draw
-    public final List<Sound> sounds;
+    public final List<SoundCue> sounds;
 
     /** True while the server is in its last-stand state, for the banner. */
     public final boolean lastStand;
 
     public StateSnapshot(List<PlayerView> players, List<BulletView> bullets,
                          List<CrateView> crates, List<PlatformView> platforms,
-                         boolean over, int winnerId, List<Sound> sounds,
+                         boolean over, int winnerId, List<SoundCue> sounds,
                          boolean lastStand) {
         this.players = players;
         this.bullets = bullets;
@@ -267,8 +268,12 @@ public final class StateSnapshot {
 
         if (!sounds.isEmpty()) {
             List<Object> snd = new ArrayList<>();
-            for (Sound s : sounds) {
-                snd.add(s.name());
+            for (SoundCue cue : sounds) {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("sound", cue.sound().name());
+                m.put("x", cue.x());
+                m.put("y", cue.y());
+                snd.add(m);
             }
             root.put("sounds", snd);
         }
@@ -330,12 +335,12 @@ public final class StateSnapshot {
             }
         }
 
-        List<Sound> sounds = new ArrayList<>();
+        List<SoundCue> sounds = new ArrayList<>();
         if (root.get("sounds") instanceof List<?> list) {
             for (Object o : list) {
-                if (o instanceof String s) {
+                if (o instanceof Map<?, ?> m && m.get("sound") instanceof String s) {
                     try {
-                        sounds.add(Sound.valueOf(s));
+                        sounds.add(new SoundCue(Sound.valueOf(s), asFloat(m.get("x")), asFloat(m.get("y"))));
                     } catch (IllegalArgumentException unknownToThisClient) {
                     }
                 }
